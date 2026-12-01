@@ -10,6 +10,7 @@ brew 'tmux'
 brew 'tmuxinator'
 brew 'tree'
 brew 'pam-reattach'
+brew 'nono'
 
 # Zsh
 brew 'starship'
