@@ -8,4 +8,11 @@
 /dotfiles/.config/*
 !/dotfiles/.config/git
 !/dotfiles/.config/nvim
+!/dotfiles/.config/herdr
 
+/dotfiles/.config/herdr/*
+!/dotfiles/.config/herdr/config.toml
+
+/dotfiles/skills/*
+
+dotfiles/.zsh/completions/_openspec

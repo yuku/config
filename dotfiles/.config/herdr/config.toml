@@ -1,0 +1,15 @@
+onboarding = false
+
+[ui.toast]
+delivery = "system"
+
+[theme]
+name = "catppuccin"
+auto_switch = false
+
+[keys]
+# tmux like key bindings
+prefix = "ctrl+q"
+detach = "prefix+d"
+split_vertical = "prefix+|"
+split_horizontal = "prefix+minus"
