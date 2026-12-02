@@ -9,6 +9,7 @@
 !/dotfiles/.config/git
 !/dotfiles/.config/nvim
 !/dotfiles/.config/herdr
+!/dotfiles/.config/ghostty
 
 /dotfiles/.config/herdr/*
 !/dotfiles/.config/herdr/config.toml
