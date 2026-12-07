@@ -33,6 +33,7 @@ brew 'gawk'
 
 
 cask 'alfred'
+cask 'dominion525/tap/cmd-eikana'
 cask 'ghostty'
 cask 'hammerspoon'
 cask 'visual-studio-code'
