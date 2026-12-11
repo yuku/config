@@ -43,14 +43,10 @@
 	mergeoptions = --no-ff
 [gui]
 	encoding = utf-8
-[hub]
-	protocol = https
 [web]
 	browser = open
-[browser "chrome"]
-	cmd = open -a 'Google Chrome.app'
 [github]
-	user = yuku-t
+	user = yuku
 [pager]
 	log  = (diff-highlight 2>/dev/null || cat) | ${PAGER:-less}
 	show = (diff-highlight 2>/dev/null || cat) | ${PAGER:-less}
@@ -61,10 +57,6 @@
 	autocorrect = 1
 [rerere]
 	enabled = true
-[url "git@github.com:"]
-	pushinsteadof = "https://github.com/"
-# [diff "json"]
-# 	textconv = "jq -M ."
 [merge]
 	conflictstyle = diff3
 [rebase]
@@ -118,10 +110,8 @@
 	tree = B @hub browse -- tree/%(commit)/%(directory)
 [diff]
 	compactionHeuristic = true
-[include]
-	path = ~/.gitconfig.local
 [credential "https://github.com"]
 	username = yuku
-[credential]
-	helper = osxkeychain
+[include]
+	path = ~/.gitconfig.local
 # vim: ft=gitconfig
