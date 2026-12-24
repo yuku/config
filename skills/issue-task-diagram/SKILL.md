@@ -46,8 +46,8 @@ working tree.
   stadium shape `(["..."])`.
 - Label: what the PR does in a short Japanese phrase, then the task numbers in full-width
   parentheses, then the PR number: `["ad hoc read pool を足す（2.1〜2.4）#45100"]`. Before
-  a PR exists, use the unit's sub-issue number if it has one; omit the number when there
-  is neither. Join task numbers with `、` and ranges with `〜`.
+  a PR exists, use the sub-issue number of its section (or of the unit, for work outside
+  every section) if there is one; omit the number when there is neither. Join task numbers with `、` and ranges with `〜`.
 - One `subgraph` per tasks.md section, titled with what the section achieves in plain
   Japanese, not its number. Ids: short uppercase letters plus a digit (`P1`, `T1`).
 - Always include `s(((Start)))`, `e(((End)))`, and the proposal PR as
@@ -70,9 +70,9 @@ working tree.
   classDef verify stroke:#1f6feb,fill:#b6d7ff,color:#1f2328
   ```
 
-  `done` is a merged PR whose tasks are checked, or a human task whose sub-issue is
+  `done` is a merged PR whose tasks are checked, or a human task whose checklist item or sub-issue is
   closed; `verify` is a merged PR whose tasks are not checked yet; `inprogress` is an
-  open PR, or an open sub-issue of the parent issue for the unit. Nodes with neither get no class. Define only
+  open PR, or the unit the open section sub-issue is working on now. Nodes with neither get no class. Define only
   the classes the diagram uses.
 
 ## Mermaid pitfalls

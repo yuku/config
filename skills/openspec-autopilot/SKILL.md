@@ -1,6 +1,6 @@
 ---
 name: openspec-autopilot
-description: Drive one OpenSpec change in hq-jp/monorepo to completion unattended, one PR at a time - pick the next task, open a sub-issue and update the parent issue's diagram, apply it under poteto-mode, self-review, open a draft PR, follow CI and review comments until it merges, then repeat until the archive PR merges. Use when the user names an OpenSpec change and asks to apply all of it automatically (openspec change を最後まで自動で進めて, 全タスクを apply するまでループして, autopilot で進めて).
+description: Drive one OpenSpec change in hq-jp/monorepo to completion unattended, one PR at a time - pick the next task, open one sub-issue per tasks.md section and update the parent issue's diagram, apply it under poteto-mode, self-review, open a draft PR, follow CI and review comments until it merges, then repeat until the archive PR merges. Use when the user names an OpenSpec change and asks to apply all of it automatically (openspec change を最後まで自動で進めて, 全タスクを apply するまでループして, autopilot で進めて).
 ---
 
 # openspec-autopilot
@@ -10,6 +10,13 @@ time, in series. Even where the dependency diagram allows two branches to run in
 parallel, finish one PR before starting the next.
 
 Reply to the user in Japanese. Write issues, PR bodies and review replies in Japanese.
+
+## Starting
+
+`pstack:poteto-mode` can only be invoked by the user, so the user starts the loop inside
+it: `/pstack:poteto-mode /openspec-autopilot <change>`. Its rules then hold for the whole
+loop. If this skill was started without it, stop before step 3 and ask the user to
+restart that way; the state rebuild lets the loop resume where it stopped.
 
 ## Inputs and state
 
@@ -22,8 +29,8 @@ Reply to the user in Japanese. Write issues, PR bodies and review replies in Jap
   origin/main (number, section, text, checked) and the parent's sub-issues, each with
   the PRs whose body links it (`For`, `Closes`, `Part of` and the like).
 - An open sub-issue with an open PR of yours means step 6 is in progress: resume there.
-  An open sub-issue with no PR means resume at step 3 on its branch, or create the
-  branch.
+  An open section sub-issue with no open PR means its section still has units left:
+  resume at step 3 with the next of them, on its branch if one exists.
 
 If the proposal PR is not merged yet, wait for it (see Waiting) before step 1.
 
@@ -31,6 +38,15 @@ If the proposal PR is not merged yet, wait for it (see Waiting) before step 1.
 
 Group `tasks.md` items into PR units by [references/pr-sizing.md](references/pr-sizing.md).
 Read it at step 1 every time you build the graph.
+
+## One sub-issue per section
+
+The sub-issue follows the tasks.md section, not the PR. Section `1.` with tasks 1.1 to
+1.8, shipped as PR 1 (1.1), PR 2 (1.2 to 1.4) and PR 3 (1.5 to 1.8), gets one sub-issue,
+and all three PRs link it. Find a section's sub-issue by its body, which names the
+section (step 2). Work outside every section (the archive PR, a follow-up the change
+depends on) gets a sub-issue of its own. A section that already has per-PR sub-issues
+from before this rule keeps them.
 
 ## The loop
 
@@ -43,25 +59,31 @@ Read it at step 1 every time you build the graph.
    closed.
 3. A unit the user has to do (a production apply, a manual check in staging or
    production, a decision, access only they hold) is a **human task**. When it is
-   next, create its sub-issue (step 2) assigned to the user, tell the user what to do
-   and what closing the sub-issue means, and send a push notification
+   next, make sure its section has a sub-issue (step 2) and add the user's part to it
+   as a checklist item, tell the user what to do and what checking the item, or closing
+   the sub-issue when nothing else is left in the section, means, and send a push notification
    (`PushNotification`, load it with ToolSearch). Then go on to the next unit that does
    not depend on it.
-4. If every remaining unit waits on human tasks, wait for their sub-issues to close
-   (see Waiting), then go back to 1.
+4. If every remaining unit waits on human tasks, wait for their items to be checked or
+   their sub-issues to close (see Waiting), then go back to 1.
 
-### 2. Create the sub-issue and update the diagram
+### 2. Find or create the section's sub-issue and update the diagram
 
+- If the section of the chosen unit already has an open sub-issue, use it and skip to
+  the diagram. Otherwise create one when the section's first unit starts.
 - Create the issue and attach it to the parent with
   `/Users/yuku/.claude/skills/openspec-autopilot/scripts/create-sub-issue.sh <parent> <title> <body>`. It sets the type `Task`, assigns
   the user, and prints the new number and URL. Pass the body with ANSI-C quoting
   (`$'...'`). `DRY_RUN=1` prints what it would send.
-- Keep it short. Title: what the PR does, ending in `〜する`. Body:
+- Keep it short. Title: what the section achieves, ending in `〜する`. Body:
 
   ```
   ## What
 
-  <one or two sentences>。OpenSpec change `<change>` の <task numbers>。
+  <one or two sentences>。OpenSpec change `<change>` のセクション <N>（<N.1>〜<N.M>）。
+
+  - [ ] <PR unit: what it does>（<task numbers>）
+  - [ ] <next PR unit or the user's part>（<task numbers>）
 
   ## Why
 
@@ -69,8 +91,10 @@ Read it at step 1 every time you build the graph.
   ```
 
   Add a `## Ref` only for something a reader cannot find from the change.
+  The checklist is the planned split. When the split changes, update it.
 - Update the parent issue's diagram with the `issue-task-diagram` skill: the unit's
-  node gets the sub-issue number and the `inprogress` class.
+  node gets the `inprogress` class and, until its PR exists, the section's sub-issue
+  number.
 
 ### 3. Apply under poteto-mode
 
@@ -80,9 +104,9 @@ Read it at step 1 every time you build the graph.
    `Interaction with the Security Server is not allowed`. These come from the credential
    helper failing to save the credential, not from the fetch: when the output also shows
    the `From https://github.com/...` ref updates, the fetch succeeded.
-2. Invoke `pstack:poteto-mode` with the task: apply tasks `<numbers>` of change
-   `<change>` with the `openspec-apply-change` skill, and nothing outside them. Pass
-   the sub-issue number as the goal's reference.
+2. Apply tasks `<numbers>` of change `<change>` with the `openspec-apply-change` skill,
+   and nothing outside them, following poteto-mode (its Feature or Refactoring
+   playbook). Name the section's sub-issue in the goal.
 3. If the work turns out to need a different split, stop, fix the grouping (update the
    sub-issue and the diagram), and report it.
 
@@ -95,21 +119,34 @@ skill.
 ### 5. Open a draft PR
 
 - Push and open a **draft** PR with the `pull-request` skill. Link it with
-  the sub-issue, not the parent: the parent's link limit fills up. Use
-  `Closes #<sub-issue>` when this PR completes everything the sub-issue asks for, so the
-  merge closes it; use `For #<sub-issue>` when work for it remains after this PR (a
-  follow-up PR, or an operation the user does after the merge).
+  the section's sub-issue, not the parent: the parent's link limit fills up. Use
+  `Closes #<sub-issue>` only on the PR that completes everything left in the section,
+  so the merge closes it; use `For #<sub-issue>` while other units of the section, or
+  an operation the user does after the merge, remain.
 - Write the body, then apply `cognitive-rhythm-writing`, then proofread it with
   `yomiyasu`. Keep it to what a reviewer needs.
 - Never mark the PR ready for review, and never merge it. The user does both.
-- Update the diagram: the node gets the PR number.
+- Update the diagram: the node gets the PR number, and the sub-issue's checklist item
+  gets it too.
 
 ### 6. Follow the PR until it merges
 
 Repeat until the PR is merged or closed:
 
 1. Wait for an event on the PR (see Waiting): review submitted, comment created, state
-   changed, check suite completed, merge conflict.
+   changed, merge conflict, and check suite completed while CI on the head has not
+   settled.
+   - CI has settled when `/Users/yuku/.claude/skills/openspec-autopilot/scripts/ci-settled.sh <pr>` prints
+     `"settled": true`: every check run that started has finished without failing, and
+     the required checks that never reported are only gates (`Peer Approval Gate`,
+     `Bot Review Gate`, `AI Comment Resolution Gate`, `CODEOWNER Approval Gate` and the
+     like). In this repository those gates stay pending on a draft until a review or
+     ready-for-review, so "no pending checks" never happens.
+   - The first time it settles on a head, tell the user and send a push notification:
+     the PR, that CI passed, and which gates it now waits on. This is when the user
+     reviews it.
+   - Then drop the check suite event: reruns and bot workflows keep firing it and wake
+     the loop for nothing. Add it back after the next push.
 2. Read the current state: `gh pr checks`, the unresolved review threads with
    `/Users/yuku/.claude/skills/openspec-autopilot/scripts/review-threads.sh <pr>` (each thread's `id`, `path`, `line`, comments, and `ai`:
    whether its first author is an AI reviewer), PR comments (`gh pr view <pr> --comments`),
@@ -137,8 +174,10 @@ Repeat until the PR is merged or closed:
 
 ### 7. After the merge
 
-- Close the sub-issue if the PR did not close it. Update the diagram (the node becomes
-  `done`, or `verify` if the unit's tasks are not checked in tasks.md).
+- Check the unit's item in the section's sub-issue. Close the sub-issue when every item
+  is checked and the PR did not close it; leave it open while the section has units
+  left. Update the diagram (the node becomes `done`, or `verify` if the unit's tasks
+  are not checked in tasks.md).
 - If the merged PR archived the change, report the finished change to the user and
   stop.
 - Otherwise go back to step 1.
