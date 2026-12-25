@@ -2,10 +2,12 @@
 # List a PR's review threads as JSON, with each thread's first author and whether that
 # author is an AI reviewer. Unresolved threads only, unless --all is given.
 # Usage: review-threads.sh <pr-number> [--all]
+# The repository is the one of the current directory; set REPO=owner/name to override.
 set -euo pipefail
 pr=$1 all=${2:-}
-query='query($pr: Int!, $after: String) {
-  repository(owner: "hq-jp", name: "monorepo") {
+repo=${REPO:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}
+query='query($owner: String!, $name: String!, $pr: Int!, $after: String) {
+  repository(owner: $owner, name: $name) {
     pullRequest(number: $pr) {
       reviewThreads(first: 100, after: $after) {
         pageInfo { hasNextPage endCursor }
@@ -19,7 +21,7 @@ query='query($pr: Int!, $after: String) {
     }
   }
 }'
-gh api graphql --paginate -F pr="$pr" -f query="$query" \
+gh api graphql --paginate -f owner="${repo%%/*}" -f name="${repo#*/}" -F pr="$pr" -f query="$query" \
   --jq '.data.repository.pullRequest.reviewThreads.nodes[]' |
   jq -s --arg all "$all" '
     def ai: .__typename == "Bot"

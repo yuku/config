@@ -3,9 +3,10 @@
 # sub-issue. Prints the new issue's number and URL as JSON.
 # Usage: create-sub-issue.sh <parent-issue> <title> <body>
 # Set DRY_RUN=1 to print what would be sent without creating anything.
+# The repository is the one of the current directory; set REPO=owner/name to override.
 set -euo pipefail
 parent=$1 title=$2 body=$3
-repo=hq-jp/monorepo
+repo=${REPO:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}
 me=$(gh api user --jq .login)
 
 if [ "${DRY_RUN:-}" = 1 ]; then

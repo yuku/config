@@ -2,9 +2,10 @@
 # Print the state of an OpenSpec change as JSON: its tasks on origin/main, and the
 # parent issue's sub-issues with the PRs that name each one.
 # Usage: state.sh <change> <parent-issue> [repo-dir]
+# The repository is the one of the current directory; set REPO=owner/name to override.
 set -euo pipefail
 change=$1 parent=$2 dir=${3:-.}
-repo=hq-jp/monorepo
+repo=${REPO:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}
 
 tasks=$(git -C "$dir" show "origin/main:openspec/changes/$change/tasks.md" 2>/dev/null |
   python3 -c '

@@ -1,6 +1,6 @@
 ---
 name: openspec-autopilot
-description: Drive one OpenSpec change in hq-jp/monorepo to completion unattended, one PR at a time - pick the next task, open one sub-issue per tasks.md section and update the parent issue's diagram, apply it under poteto-mode, self-review, open a draft PR, follow CI and review comments until it merges, then repeat until the archive PR merges. Use when the user names an OpenSpec change and asks to apply all of it automatically (openspec change を最後まで自動で進めて, 全タスクを apply するまでループして, autopilot で進めて).
+description: Drive one OpenSpec change in a GitHub repository to completion unattended, one PR at a time - pick the next task, open one sub-issue per tasks.md section and update the parent issue's diagram, apply it under poteto-mode, self-review, open a draft PR, follow CI and review comments until it merges, then repeat until the archive PR merges. Use when the user names an OpenSpec change and asks to apply all of it automatically (openspec change を最後まで自動で進めて, 全タスクを apply するまでループして, autopilot で進めて).
 ---
 
 # openspec-autopilot
@@ -23,6 +23,8 @@ restart that way; the state rebuild lets the loop resume where it stopped.
 - The change name (`openspec/changes/<change>/`) and its parent issue: the issue the
   proposal PR names with `For #N`. Ask only if neither can be found.
 - `me`: `gh api user --jq .login`. "The user" below is this login.
+- Run every command from the repository's checkout: the scripts and `gh` act on the
+  repository of the current directory (the scripts take `REPO=owner/name` to override).
 - Keep no state of your own. At the start of every step, fetch origin/main and rebuild
   the state, so the loop survives a context compaction or a restart:
   `/Users/yuku/.claude/skills/openspec-autopilot/scripts/state.sh <change> <parent>`. It prints JSON with the tasks of `tasks.md` on
@@ -123,8 +125,9 @@ skill.
   `Closes #<sub-issue>` only on the PR that completes everything left in the section,
   so the merge closes it; use `For #<sub-issue>` while other units of the section, or
   an operation the user does after the merge, remain.
-- Write the body, then apply `cognitive-rhythm-writing`, then proofread it with
-  `yomiyasu`. Keep it to what a reviewer needs.
+- Write the body in the sections of the repository's PR template (`.github/pull_request_template.md`
+  or the like; read it each time, since its comments are the rules for each section), then apply
+  `cognitive-rhythm-writing`, then proofread it with `yomiyasu`. Keep it to what a reviewer needs.
 - Never mark the PR ready for review, and never merge it. The user does both.
 - Update the diagram: the node gets the PR number, and the sub-issue's checklist item
   gets it too.
@@ -138,10 +141,11 @@ Repeat until the PR is merged or closed:
    settled.
    - CI has settled when `/Users/yuku/.claude/skills/openspec-autopilot/scripts/ci-settled.sh <pr>` prints
      `"settled": true`: every check run that started has finished without failing, and
-     the required checks that never reported are only gates (`Peer Approval Gate`,
-     `Bot Review Gate`, `AI Comment Resolution Gate`, `CODEOWNER Approval Gate` and the
-     like). In this repository those gates stay pending on a draft until a review or
-     ready-for-review, so "no pending checks" never happens.
+     the required checks that never reported are only gates: checks that wait for a
+     review, an approval or ready-for-review. A repository with such gates keeps them
+     pending on a draft, so "no pending checks" never happens there. The script tells a
+     gate by its name; when the repository names them otherwise than with "gate", set
+     `GATE_PATTERN` (a case-insensitive regex).
    - The first time it settles on a head, tell the user and send a push notification:
      the PR, that CI passed, and which gates it now waits on. This is when the user
      reviews it.
@@ -192,7 +196,7 @@ it exits:
   PR's current state; events can repeat or be missed while reconnecting.
 - A sub-issue or anything else without events: a background loop that checks the state
   every 10 minutes and exits when it changes, for example
-  `until [ "$(gh issue view <n> --repo hq-jp/monorepo --json state --jq .state)" = CLOSED ]; do sleep 600; done`.
+  `until [ "$(gh issue view <n> --json state --jq .state)" = CLOSED ]; do sleep 600; done`.
 
 When invoked through `/loop`, also schedule a `ScheduleWakeup` fallback of 1800 seconds
 or more in case the background wait hangs.

@@ -5,15 +5,15 @@ reviewed and merged on its own, and leaves the system working. Group `tasks.md` 
 into PR units with these rules; when they conflict with how tasks.md groups items, these
 win and the PR body says so.
 
-- **A new concept goes in by layer.** Domain first: define the repository with
-  `postgres=omit` and stop the infrastructure at inmemory, so the domain is designed on
-  its own terms. Then the application layer, checking that domain knowledge does not
-  leak into it; when the domain behaviour is small, domain and application can share a
-  PR. Then API and infrastructure (postgres, GraphQL).
+- **A new concept goes in by layer.** Domain first, with persistence stopped at an
+  in-memory implementation or left out, so the domain is designed on its own terms.
+  Then the application layer, checking that domain knowledge does not leak into it;
+  when the domain behaviour is small, domain and application can share a PR. Then the
+  API and the real infrastructure (database, API schema).
 - **Each stage proves itself.** A domain PR must be judgeable alone, with its behaviour
   shown by tests; needing infrastructure to judge it suggests an anaemic model. An
-  application PR should carry a `testscenario` integration test through the usecase
-  (it runs on inmemory persistence, before postgres exists).
+  application PR should carry an integration test through the use case, running on the
+  in-memory persistence before the real database exists.
 - **Adding the n+1th instance of an existing kind goes in one PR.** Splitting it into
   fractions hides the intent.
 - **If the n+1th needs the shared part generalized, do that first** in its own PR (an
