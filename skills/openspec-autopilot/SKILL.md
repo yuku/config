@@ -9,6 +9,9 @@ Take an OpenSpec change from its merged proposal to its merged archive PR, one P
 time, in series. Even where the dependency diagram allows two branches to run in
 parallel, finish one PR before starting the next.
 
+Paths such as `scripts/state.sh` and `references/pr-sizing.md` are relative to this
+skill's folder, the folder of this SKILL.md; call the scripts by that full path.
+
 Reply to the user in Japanese. Write issues, PR bodies and review replies in Japanese.
 
 ## Starting
@@ -27,7 +30,7 @@ restart that way; the state rebuild lets the loop resume where it stopped.
   repository of the current directory (the scripts take `REPO=owner/name` to override).
 - Keep no state of your own. At the start of every step, fetch origin/main and rebuild
   the state, so the loop survives a context compaction or a restart:
-  `/Users/yuku/.claude/skills/openspec-autopilot/scripts/state.sh <change> <parent>`. It prints JSON with the tasks of `tasks.md` on
+  `scripts/state.sh <change> <parent>`. It prints JSON with the tasks of `tasks.md` on
   origin/main (number, section, text, checked) and the parent's sub-issues, each with
   the PRs whose body links it (`For`, `Closes`, `Part of` and the like).
 - An open sub-issue with an open PR of yours means step 6 is in progress: resume there.
@@ -74,7 +77,7 @@ from before this rule keeps them.
 - If the section of the chosen unit already has an open sub-issue, use it and skip to
   the diagram. Otherwise create one when the section's first unit starts.
 - Create the issue and attach it to the parent with
-  `/Users/yuku/.claude/skills/openspec-autopilot/scripts/create-sub-issue.sh <parent> <title> <body>`. It sets the type `Task`, assigns
+  `scripts/create-sub-issue.sh <parent> <title> <body>`. It sets the type `Task`, assigns
   the user, and prints the new number and URL. Pass the body with ANSI-C quoting
   (`$'...'`). `DRY_RUN=1` prints what it would send.
 - Keep it short. Title: what the section achieves, ending in `〜する`. Body:
@@ -139,7 +142,7 @@ Repeat until the PR is merged or closed:
 1. Wait for an event on the PR (see Waiting): review submitted, comment created, state
    changed, merge conflict, and check suite completed while CI on the head has not
    settled.
-   - CI has settled when `/Users/yuku/.claude/skills/openspec-autopilot/scripts/ci-settled.sh <pr>` prints
+   - CI has settled when `scripts/ci-settled.sh <pr>` prints
      `"settled": true`: every check run that started has finished without failing, and
      the required checks that never reported are only gates: checks that wait for a
      review, an approval or ready-for-review. A repository with such gates keeps them
@@ -152,7 +155,7 @@ Repeat until the PR is merged or closed:
    - Then drop the check suite event: reruns and bot workflows keep firing it and wake
      the loop for nothing. Add it back after the next push.
 2. Read the current state: `gh pr checks`, the unresolved review threads with
-   `/Users/yuku/.claude/skills/openspec-autopilot/scripts/review-threads.sh <pr>` (each thread's `id`, `path`, `line`, comments, and `ai`:
+   `scripts/review-threads.sh <pr>` (each thread's `id`, `path`, `line`, comments, and `ai`:
    whether its first author is an AI reviewer), PR comments (`gh pr view <pr> --comments`),
    and mergeability.
 3. If a CI run is still in progress, wait for it to finish before pushing anything, so
@@ -165,7 +168,7 @@ Repeat until the PR is merged or closed:
    - **Comments from AI reviewers** (threads with `ai: true`; for PR comments, an author
      that is a GitHub App or a known bot such as Copilot, Devin, Claude or CodeRabbit): judge each on its merits. Fix the valid
      ones; for the rest, reply with the reason you are not changing it. Push, reply with
-     the commit, then resolve the thread with `/Users/yuku/.claude/skills/openspec-autopilot/scripts/resolve-thread.sh <thread id>`.
+     the commit, then resolve the thread with `scripts/resolve-thread.sh <thread id>`.
    - **Comments from other humans** (usually after the user marks the PR ready):
      address them as for the user's comments, and do not resolve.
    - **Merge conflicts**: rebase on origin/main and resolve; force-push with

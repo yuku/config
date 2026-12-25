@@ -12,6 +12,9 @@ section before the first diagram of a session (`gh issue view <n> --json body --
 and follow it where it differs from the rules below. `gh` commands here act on the
 repository of the current directory.
 
+Paths starting with `../openspec-autopilot/` are relative to this skill's folder, the
+folder of this SKILL.md: that skill sits next to this one.
+
 ## Inputs
 
 - The issue number. If not given, take it from the `For #N` line of the PR that added the
@@ -26,7 +29,7 @@ working tree.
 
 ## Gather status
 
-0. `/Users/yuku/.claude/skills/openspec-autopilot/scripts/state.sh <change> <issue>`
+0. `../openspec-autopilot/scripts/state.sh <change> <issue>`
    prints the tasks on origin/main and the sub-issues with their PRs; use it when the
    issue has sub-issues.
 1. List the sub-issues of the issue (`gh api repos/{owner}/{repo}/issues/<n>/sub_issues`)
@@ -40,7 +43,7 @@ working tree.
 ## Build the graph
 
 - Cut the work into PR units by
-  `/Users/yuku/.claude/skills/openspec-autopilot/references/pr-sizing.md`.
+  `../openspec-autopilot/references/pr-sizing.md`.
 - One node per PR unit. Tasks that ship in one PR share a node; a task with no PR yet
   goes in the node of the PR it is expected to ship with, judged from tasks.md and
   design.md. A task that is an operation or a check rather than a code change (apply,
